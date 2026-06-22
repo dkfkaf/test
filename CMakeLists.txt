@@ -9,13 +9,21 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Core)
 qt_standard_project_setup()
 
 qt_add_executable(Sensor
-    sensor.cpp
     src/common/common.cpp
     src/hopping/hopping.cpp
     src/capture/capture.cpp
     src/attack/attack.cpp
     src/db/db.cpp
     src/db/sync/sync.cpp
+
+    include/common/common.h
+    include/hopping/hopping.h
+    include/capture/capture.h
+    include/attack/attack.h
+    include/db/db.h
+    include/db/sync/sync.h
+
+    sensor.cpp
 )
 
 target_include_directories(Sensor PRIVATE include)
