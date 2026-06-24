@@ -1,40 +1,55 @@
-cmake_minimum_required(VERSION 3.19)
-project(Sensor LANGUAGES CXX)
+cmake_minimum_required(VERSION 3.16)
+project(openwips_sensor LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core)
+find_package(Threads REQUIRED)
 
-qt_standard_project_setup()
+find_package(glog QUIET)
+if(NOT glog_FOUND)
+    message(FATAL_ERROR
+        "glog 미발견. 설치 후 재시도:\n"
+        "  apt:    sudo apt install libgoogle-glog-dev\n"
+        "  dnf:    sudo dnf install glog-devel\n"
+        "  pacman: sudo pacman -S google-glog")
+endif()
 
-qt_add_executable(Sensor
-    src/common/common.cpp
-    src/hopping/hopping.cpp
-    src/capture/capture.cpp
+find_package(nlohmann_json 3 QUIET)
+if(NOT nlohmann_json_FOUND)
+    message(FATAL_ERROR "nlohmann_json 미발견. apt: sudo apt install nlohmann-json3-dev")
+endif()
+
+find_package(CURL REQUIRED)
+
+find_package(SQLite3 REQUIRED)   # CMake 3.14+ 기본 제공 → SQLite::SQLite3
+
+add_executable(sensor
+    src/sensor.cpp
     src/attack/attack.cpp
+    src/capture/capture.cpp
+    src/common/common.cpp
     src/db/db.cpp
     src/db/sync/sync.cpp
-
-    include/common/common.h
-    include/hopping/hopping.h
-    include/capture/capture.h
-    include/attack/attack.h
-    include/db/db.h
-    include/db/sync/sync.h
-
-    sensor.cpp
+    src/hopping/hopping.cpp
 )
 
-target_include_directories(Sensor PRIVATE include)
-
-target_link_libraries(Sensor
-    PRIVATE
-        Qt6::Core
+target_include_directories(sensor PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
+    ${SQLite3_INCLUDE_DIRS}
 )
 
-install(TARGETS Sensor
-    BUNDLE  DESTINATION .
-    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+target_link_libraries(sensor PRIVATE
+    glog::glog
+    nlohmann_json::nlohmann_json
+    Threads::Threads
+    CURL::libcurl
+    ${SQLite3_LIBRARIES}
+)
+
+include(GNUInstallDirs)
+install(TARGETS sensor
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )

@@ -1,4 +1,3 @@
-#include <QCoreApplication>
 #include "common/common.h"
 #include "hopping/hopping.h"
 #include "capture/capture.h"
@@ -8,12 +7,10 @@
 
 int main(int argc, char *argv[])
 {
-    QCoreApplication app(argc, argv);
-
     common::init();
     db::connect();
     hopping::start();
     capture::start();
 
-    return QCoreApplication::exec();
+    return 0;
 }
