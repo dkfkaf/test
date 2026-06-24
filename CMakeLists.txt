@@ -18,10 +18,21 @@ endif()
 
 find_package(nlohmann_json 3 QUIET)
 if(NOT nlohmann_json_FOUND)
-    message(FATAL_ERROR "nlohmann_json 미발견. apt: sudo apt install nlohmann-json3-dev")
+    message(FATAL_ERROR
+        "nlohmann_json 미발견. 설치 후 재시도:\n"
+        "  apt:    sudo apt install nlohmann-json3-dev\n"
+        "  dnf:    sudo dnf install nlohmann-json-devel\n"
+        "  pacman: sudo pacman -S nlohmann-json")
 endif()
 
-find_package(CURL REQUIRED)
+find_package(CURL QUIET)
+if(NOT CURL_FOUND)
+    message(FATAL_ERROR
+        "CURL 미발견. 설치 후 재시도:\n"
+        "  apt:    sudo apt install libcurl4-openssl-dev\n"
+        "  dnf:    sudo dnf install libcurl-devel\n"
+        "  pacman: sudo pacman -S curl")
+endif()
 
 find_package(SQLite3 REQUIRED)   # CMake 3.14+ 기본 제공 → SQLite::SQLite3
 
