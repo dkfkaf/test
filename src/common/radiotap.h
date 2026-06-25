@@ -29,7 +29,7 @@ struct RadioTapHdr {
     // target 필드의 헤더 내 바이트 오프셋. 없으면 (size_t)-1.
     size_t fieldOffset(PresentBit target) const {
         if (!(present & (1u << target))) return (size_t)-1;
-        const uint8_t* base = reinterpret_cast<const uint8_t*>(this);
+        const uint8_t* base = (const uint8_t*)this;
         const uint32_t* pw  = &present;
         size_t cur = offsetof(RadioTapHdr, present);
         while (*pw & 0x80000000u) { pw++; cur += 4; }   // 확장 present 워드 건너뛰기

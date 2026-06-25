@@ -53,17 +53,20 @@ struct Dot11FixedParams {     // beacon/probe-resp 고정부(가변 태그 앞)
     uint16_t capability;
 };
 
+struct Dot11Tag;                  // 전방 선언 (next()/firstTag()의 PDot11Tag 캐스트용)
+typedef Dot11Tag* PDot11Tag;      // 포인터 별칭 (reinterpret_cast 대신 C스타일 캐스트로 사용)
+
 struct Dot11Tag {             // 가변 태그(TLV) — 경계검사 필수(잘린 프레임 방어)
     uint8_t num;
     uint8_t len;
     bool isValid(const uint8_t* end) const {
-        auto p = reinterpret_cast<const uint8_t*>(this);
+        auto p = (const uint8_t*)this;
         return (p + sizeof(Dot11Tag) <= end) && (p + sizeof(Dot11Tag) + len <= end);
     }
-    const uint8_t* value() const { return reinterpret_cast<const uint8_t*>(this) + sizeof(Dot11Tag); }
+    const uint8_t* value() const { return (const uint8_t*)this + sizeof(Dot11Tag); }
     Dot11Tag* next() const {
-        auto p = reinterpret_cast<uint8_t*>(const_cast<Dot11Tag*>(this));
-        return reinterpret_cast<Dot11Tag*>(p + sizeof(Dot11Tag) + len);
+        auto p = (uint8_t*)this;
+        return (PDot11Tag)(p + sizeof(Dot11Tag) + len);
     }
 };
 
@@ -84,8 +87,7 @@ struct Dot11ExtCsa : Dot11Tag {
 
 // 첫 태그 위치 = 24B 헤더 + 12B 고정부 뒤.
 inline Dot11Tag* firstTag(Dot11Hdr* h) {
-    return reinterpret_cast<Dot11Tag*>(
-        reinterpret_cast<uint8_t*>(h) + sizeof(Dot11Hdr) + sizeof(Dot11FixedParams));
+    return (PDot11Tag)((uint8_t*)h + sizeof(Dot11Hdr) + sizeof(Dot11FixedParams));
 }
 
 static_assert(sizeof(Dot11Hdr) == 24,         "Dot11Hdr must be 24 bytes");
