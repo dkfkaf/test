@@ -21,6 +21,11 @@ static constexpr uint8_t TAG_CSA      = 37;
 static constexpr uint8_t TAG_EXT_CSA  = 60;
 static constexpr uint16_t REASON_CLASS3 = 7;
 
+// 우리 센서 deauth의 자기-식별 마커(802.11 표준 코드 아님). 캡처가 이 값이면 자기-주입으로 보고
+// OA lastSeen 갱신에서 제외. ★ 값은 팀이 확정 + "이 코드로도 타깃이 끊기는지" 효과 테스트 필수.
+//   tip: 충돌해도 무해(AP 존재는 beacon이 알려주지 deauth가 아님) → 드문값보다 *효과 좋은 값* 우선 고려.
+static constexpr uint16_t kSelfDeauthReason = 0x0A9F;  // placeholder — 팀 확정 대상
+
 #pragma pack(push, 1)
 
 // 관리·데이터 공통 24바이트 헤더(3-address). (QoS 데이터는 뒤에 QoS Control 2B가 더 붙지만

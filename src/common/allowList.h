@@ -1,0 +1,15 @@
+#pragma once
+// 정책 레이어 — sync(SQLite)에서 적재, inotify 재로드. 관측 모델과 분리.
+#include "common/mac.h"
+#include <memory>
+#include <set>
+
+struct AllowList {
+    std::set<Mac> companyStas;    // CS
+    std::set<Mac> companyAps;     // CA
+    std::set<Mac> exceptionAps;   // EA
+};
+
+// 거의 안 변하고(재로드 시에만) read 빈번 → mutex 대신 atomic shared_ptr 교체(lock-free read).
+//   재로드: 새로 만들어 std::atomic_store(&p, fresh);  읽기: auto snap = std::atomic_load(&p);
+using AllowListPtr = std::shared_ptr<const AllowList>;
