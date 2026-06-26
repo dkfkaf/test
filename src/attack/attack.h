@@ -1,5 +1,5 @@
 #pragma once
 
 namespace attack {
-void detect();
+//void detect();
 }

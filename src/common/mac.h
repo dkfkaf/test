@@ -44,7 +44,7 @@ struct Mac {
     bool isNull()      const { for (int i=0;i<6;++i) if (mac_[i]!=0x00) return false; return true; }
 
     // 랜덤 MAC = locally-administered 비트(첫 옥텟 bit1) → 첫 옥텟 하위니블 2/6/A/E.
-    bool isRandom() const { return (mac_[0] & 0x02) != 0; }
+    bool isRandom() const { return (mac_[0] & 0b11) == 0b10; } // mac.h 안으로 집어넣기
 
     bool operator==(const Mac& r) const { return std::memcmp(mac_, r.mac_, 6) == 0; }
     bool operator!=(const Mac& r) const { return !(*this == r); }
