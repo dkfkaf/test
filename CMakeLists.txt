@@ -46,6 +46,7 @@ add_executable(sensor
     src/capture/capture.cpp
     src/common/common.cpp
     src/common/model.cpp
+    src/param.cpp
     src/db/db.cpp
     src/db/sync/sync.cpp
     src/hopping/hopping.cpp
