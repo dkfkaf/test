@@ -36,6 +36,7 @@ static std::optional<int> extractRtChannel(const uint8_t* body, const uint8_t* e
         if (tag->num == TAG_DS_PARAM && tag->len == 1)
             return static_cast<int>(tag->value()[0]);
     }
+    return std::nullopt;   // DS-Param 없음 → 채널 불명 (이 return 누락이 SIGILL 원인이었음)
 }
 
 
