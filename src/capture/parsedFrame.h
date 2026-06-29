@@ -27,6 +27,5 @@ ApSta classify(const ParsedFrame& f);          // 정의는 capture의 .cpp
 
 // ── 자기-주입 제외 = 내용 기반 2규칙 (구조체 필드 아님; capture의 *추적 갱신* 직전에 적용) ──
 //   OA는 우리 주입이 OA를 송신자로 spoof하므로 OA 갱신을 막아야 함:
-//   ① 우리 broadcast deauth: kind==Deauth && reasonCode==kSelfDeauthReason → 갱신 skip
-//   ② 우리 CSA beacon     : kind==Beacon && hasCsa                         → 갱신 skip(lastSeen/beaconCount/latestBeacon)
+//   radiotap length!=13 필터(capture 수신단)
 //   (station은 lastSeen 송신자규칙이 처리하므로 별도 제외 불필요.)

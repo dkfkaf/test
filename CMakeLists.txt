@@ -36,16 +36,20 @@ endif()
 
 find_package(SQLite3 REQUIRED)   # CMake 3.14+ 기본 제공 → SQLite::SQLite3
 
+find_library(PCAP_LIBRARY pcap REQUIRED)
+
+
 add_executable(sensor
     src/sensor.cpp
     src/attack/attack.cpp
+    src/common/allowList.cpp
     src/capture/capture.cpp
     src/common/common.cpp
     src/common/model.cpp
-    src/param.cpp
     src/db/db.cpp
     src/db/sync/sync.cpp
     src/hopping/hopping.cpp
+    src/param.cpp
 )
 
 target_include_directories(sensor PRIVATE
@@ -59,6 +63,7 @@ target_link_libraries(sensor PRIVATE
     Threads::Threads
     CURL::libcurl
     ${SQLite3_LIBRARIES}
+    ${PCAP_LIBRARY}
 )
 
 include(GNUInstallDirs)
