@@ -1,5 +1,5 @@
 #include "capture/capture.h"
-#include "model.h"
+#include "common/model.h"
 #include "param.h"
 #include "hopping/hopping.h"
 
@@ -39,10 +39,7 @@ static std::optional<int> extractRtChannel(const uint8_t* body, const uint8_t* e
 }
 
 
-// 우리 deauth 무시
-static bool isSelfDeauth(const ParsedFrame& f){
-    return f.kind == FrameKind::Deauth && f.reasonCode.has_value() && f.reasonCode.value() == kSelfDeauthReason; 
-}    
+// (isSelfDeauth 제거 — 자기-주입 제외는 parsePacket의 radiotap 길이(8B) 필터가 담당)
 
 // QoS data 파싱
 static void qosData(const Dot11Hdr* h, ParsedFrame& f){
@@ -77,7 +74,7 @@ static bool parsePacket(const uint8_t* pkt, uint32_t caplen, ParsedFrame& f) {
     const auto* rt    = (const RadioTapHdr*)pkt;
     uint16_t    rtlen = rt->length();
 
-    if (rtlen == 13 || rtlen == 8) return false;  // self-inject 
+    if (rtlen == 8) return false;  // self-inject(우리 8B minimal radiotap만 버림; 정상 트래픽 유지) 
     if (caplen < (uint32_t)rtlen + sizeof(Dot11Hdr)) return false;
 
     const auto*    dot11 = (const Dot11Hdr*)(pkt + rtlen);
@@ -188,7 +185,7 @@ namespace capture {
             while (capture_one(g_pcap, buf)) {
                 ParsedFrame f{};
                 if (!parsePacket(buf.data(), (uint32_t)buf.size(), f)) continue;
-                if (isSelfDeauth(f) || isNullFrame(f) || isDeauthMissingAddr2(f) || isProbe(f))  continue;
+                if (isNullFrame(f) || isDeauthMissingAddr2(f) || isProbe(f))  continue;
                 ApSta as = classify(f);
                 if (!as.valid) continue;
                 if (as.ap.isBroadcast() || as.ap.isNull() || !isSystemMac(as.ap)) continue;
