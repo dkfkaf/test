@@ -19,9 +19,9 @@ using TimePoint = Clock::time_point; // steady_clock 값을 담는 용도
 //   - 단 OA(broadcast)는 우리 주입이 OA를 '송신자'로 spoof → 갱신됨 → capture에서
 //     자기-주입 2규칙으로 제외(parsedFrame.h 주석 참고).
 
-struct Ap;
 struct Sta {
-    Ap* ap_;
+    Mac  apBssid_;          // 붙은 AP의 BSSID(_apMap 키). 포인터 대신 키 — 댕글링 회피.
+    bool hasAp_ = false;    // apBssid_ 유효? false=orphan(AP 미관측 → 채널 불명 → 공격 안 함)
     std::list<std::string> probeSsid_;
     int8_t rssi_ = 0;
     TimePoint firstSeen_, lastSeen_;   // STA가 *송신*한 걸 마지막 본 시각

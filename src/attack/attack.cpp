@@ -87,37 +87,33 @@ void runLoop() {
             continue;
         }
 
-        // ① _apMap 락: 현재 채널 AP들의 {포인터, bssid, class} 복사 → 해제
-        //   ★ ap_ 버전 우회: Ap엔 자기 BSSID 필드가 없어, sta.ap_ 포인터로 역매칭하려고
-        //     ptr+bssid를 같이 보관한다(Target엔 AP의 MAC이 필요). apBssid_ 교체 시 ptr 제거.
-        struct ApInfo { const Ap* ptr; Mac bssid; ApClass cls; };
+        // ① _apMap 락: 현재 채널 AP들의 {bssid, class} 복사 → 해제
+        struct ApInfo { Mac bssid; ApClass cls; };
         std::vector<ApInfo> aps;
         {
             std::lock_guard<std::mutex> lk(_apMap.mtx_);
             for (auto& kv : _apMap)
                 if (kv.second.channel_ == ch)
-                    aps.push_back({&kv.second, kv.first, classifyAp(kv.first, *al)});
+                    aps.push_back({kv.first, classifyAp(kv.first, *al)});
         }
 
         std::vector<Target> targets;
-        struct ApHit { Mac bssid; ApClass cls; };
-        std::map<const Ap*, ApHit> apByPtr;            // 비-OA(CA/EA)만 STA별 판정에 사용 (ap_ 포인터 키)
+        std::map<Mac, ApClass> apCls;                  // 비-OA(CA/EA) — bssid 키로 STA 판정
         for (auto& a : aps) {
             if (a.cls == OA) targets.push_back({a.bssid, Mac::broadcast(), true});  // OA=broadcast
-            else             apByPtr[a.ptr] = {a.bssid, a.cls};
+            else             apCls[a.bssid] = a.cls;
         }
 
         // ② _staMap 락: CA/EA AP에 붙은 STA 중 shouldBlock → unicast (락1은 이미 해제됨)
-        //   ★ 임시(ap_ 버전): s.ap_ 는 *비교만* — deref 금지(댕글링 가능). apBssid_ 교체 시 우회 제거.
-        if (!apByPtr.empty()) {
+        if (!apCls.empty()) {
             std::lock_guard<std::mutex> lk(_staMap.mtx_);
             for (auto& kv : _staMap) {
                 const Sta& s = kv.second;
-                if (!s.ap_) continue;                          // orphan(ap_==nullptr) → 채널 불명 → 공격 안 함
-                auto it = apByPtr.find(s.ap_);
-                if (it == apByPtr.end()) continue;             // 이 STA의 AP는 현채널 CA/EA 아님
-                if (shouldBlock(isCompanySta(kv.first, *al), it->second.cls))
-                    targets.push_back({it->second.bssid, kv.first, false});  // bssid=Target의 AP MAC
+                if (!s.hasAp_) continue;                       // orphan → 채널 불명 → 공격 안 함
+                auto it = apCls.find(s.apBssid_);
+                if (it == apCls.end()) continue;               // 이 STA의 AP는 현채널 CA/EA 아님
+                if (shouldBlock(isCompanySta(kv.first, *al), it->second))
+                    targets.push_back({s.apBssid_, kv.first, false});  // s.apBssid_ = Target의 AP MAC
             }
         }
 

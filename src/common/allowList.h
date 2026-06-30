@@ -17,3 +17,7 @@ using AllowListPtr = std::shared_ptr<const AllowList>;
 // 현재 스냅샷(소비자: 매 tick) / 교체(기동 로더 or reload 스레드, work B)
 AllowListPtr currentAllowList();
 void         setAllowList(AllowListPtr p);
+
+// ★ 임시(테스트용) — work B(reload+SQLite+inotify)가 대체.
+//   파일 형식: 한 줄당 "<type> <mac>" (type: CA/EA/CS, '#'·빈 줄 무시). 성공 시 setAllowList 호출.
+bool loadAllowListFromFile(const std::string& path);

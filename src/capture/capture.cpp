@@ -193,7 +193,6 @@ namespace capture {
 
                 auto     now    = Clock::now();
                 uint32_t pktLen = (uint32_t)buf.size();
-                Ap*      apPtr  = nullptr;
 
                 // _apMap 갱신
                 {
@@ -215,14 +214,14 @@ namespace capture {
                                 << "  ssid=" << ap.ssid_
                                 << "  ch="   << ap.channel_;
                     }
-                    apPtr = &ap;                     // std::map 삽입 후에도 포인터 안정
                 }
 
                 // _staMap 갱신 
                 if (!as.sta.isNull() && !as.sta.isBroadcast() && isSystemMac(as.sta)) {
                     std::lock_guard<std::mutex> lg(_staMap.mtx_);
                     auto& sta = _staMap[as.sta];
-                    sta.ap_ = apPtr;                 // AP 역참조 갱신 (STA 이동도 자동 반영)
+                    sta.apBssid_ = as.ap;            // 붙은 AP의 BSSID 기록 (STA 이동 시 갱신)
+                    sta.hasAp_   = true;
 
                     if (f.addr2 == as.sta) {         // STA가 송신자일 때만 lastSeen 갱신
                         sta.lastSeen_ = now;

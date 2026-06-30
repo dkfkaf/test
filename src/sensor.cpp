@@ -3,11 +3,13 @@
 #include "capture/capture.h"
 #include "attack/attack.h"
 #include "db/db.h"
+#include "common/allowList.h"
 #include "param.h"
 
 #include <atomic>
 #include <chrono>
 #include <csignal>
+#include <cstdlib>
 #include <thread>
 
 namespace { std::atomic<bool> g_stop{false}; void onSignal(int) { g_stop.store(true); } }
@@ -15,6 +17,9 @@ namespace { std::atomic<bool> g_stop{false}; void onSignal(int) { g_stop.store(t
 int main(int argc, char* argv[]) {
     common::init();
     if (!_param.parse(argc, argv)) return 1;        // 실패 시 usage 후 종료
+
+    if (const char* p = std::getenv("OPENWIPS_TEST_ALLOWLIST"))   // ★임시(테스트) — work B 들어오면 제거
+        loadAllowListFromFile(p);
 
     std::signal(SIGINT,  onSignal);
     std::signal(SIGTERM, onSignal);
