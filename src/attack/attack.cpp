@@ -118,6 +118,8 @@ void runLoop() {
         }
 
         // ③ 락 밖: 주입
+        if (!targets.empty())                              // 타겟 있는 틱만 로그(빈 채널은 조용)
+            LOG(INFO) << "[attack] ch=" << ch << " 타겟 " << targets.size() << "개 deauth 주입";
         for (auto& t : targets) injectTarget(t);
 
         std::this_thread::sleep_for(std::chrono::milliseconds(kTickMs));
